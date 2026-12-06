@@ -45,10 +45,10 @@ repository 인터페이스 만들어서 DI 받게하고
 
 ### 2-1. Repository 인터페이스
 
-- [ ] Repository 인터페이스 작성 및 MemoryRepository 수정
+- [X] Repository 인터페이스 작성 및 MemoryRepository 수정
     - [X] 기존 우리 테스트 구조 다시 보자
     - [X] 테스트 수정할거 있으면 수정
-        - [ ] 기존 테스트는 메모리 구현체 리포지토리로 두고 JDBC 반영 테스트 추가하는게 맞다는데.
+        - [X] 기존 테스트는 메모리 구현체 리포지토리로 두고 JDBC 반영 테스트 추가하는게 맞다는데.
     - [X] 기존 서비스 테스트는 메모리 구현체 사용한다.
 - [ ] update - 조회 객체의 필드만 수정함 - JDBC는 새 객체를 만드므로 .. 수정 필요함
     - [ ] MemoRepository 에 update(Memo memo) 를 추가
@@ -57,14 +57,15 @@ repository 인터페이스 만들어서 DI 받게하고
         - [ ] eg) updateMemo()
             - [ ] 다른 회원의 메모를 수정하려하면 거부 - MemoService->MemoryRepository
             - [ ] 소유자가 수정에 성공하면 다음 조회에서도 새 내용 - MemoService->JdbcMemoRepository->H2
-            - [ ] 회원별 조회 SQL이 해당 회원의 메모만 가져와 - JdbcMemoRepository->H2
+            - [ ] (repo test) 회원별 조회 SQL이 해당 회원의 메모만 가져와 - JdbcMemoRepository->H2
 - [X] 테스트 범위 관련해서
-    - [ ] 기존 서비스 테스트는 메모리 구현체 사용
-    - [ ] 직접 작성한 SQL 은 H2로 테스트
-    - [ ] 메모 수정, 비밀번호 변경 - 서비스 호출 뒤 H2 다시 조회하는 테스트
-    - [ ] 관례는 없다. 빠르고 결정적으로 실행 가능 - 실제 구현, 비용이 크다 - fake, 재현 어려움 - mock
-    - [ ] 테스트 전용 인메모리 H2 -> 앱과 같은 schema.sql 적용 - `@JdbcTest`
-    - [ ] (Non Goal) 운영 DB 변경 시 Testcontainers 로 같은 종류의 DB에서 돌리면 된다
+    - 기존 서비스 테스트는 메모리 구현체 사용
+    - 직접 작성한 SQL 은 H2로 테스트
+    - 메모 수정, 비밀번호 변경 - 서비스 호출 뒤 H2 다시 조회하는 테스트
+    - 테스트 목적에 따라 선택한다
+        - 빠르고 결정적으로 실행 가능 - 실제 구현, 비용이 크다 - fake, 재현 어려움 - mock
+    - 테스트 전용 인메모리 H2 -> 앱과 같은 schema.sql 적용 - `@JdbcTest`
+    - (Non Goal) 운영 DB 변경 시 Testcontainers 로 같은 종류의 DB에서 돌리면 된다
 
 ### 2-2. JDBC
 
@@ -77,16 +78,19 @@ repository 인터페이스 만들어서 DI 받게하고
         - [ ] memo - request 객체에는 제한이 있는데 memo 자체에는 제한이 없네 뭐가 맞는거지?
 - [ ] JDBC starter + H2
     - [ ] spring-boot-starter-jdbc
-    - [ ] com.h2dtabase:h2 드라이버
+    - [ ] com.h2database:h2 드라이버 의존성
 - [ ] JdbcRepository 구현
     - [ ] Member 부터 시작
         - [ ] 
     - [ ] Memo 구현 시작 - Member FK
+    - [ ] Jdbc 빈으로 등록
+    - [ ] H2 테스트에서 회원을 먼저 저장해라
 
 ### 2-3. 예외, 트랜잭션
 
 - [ ] 중복 가입 예외 변환 +a
     - [ ] 사전 검증은 서비스에서 하지만 최종 보장은 DB UNIQUE(login_id) 제약으로
+        - [ ] 실패 경로 구분 + 무결성 오류가 중복 가입으로 처리되지 않도록 해라? (몰라 일단 조언이래)
     - [ ] 중복 키 예외를 BusinessException 에 연결
 - [ ] 서비스 트랜잭션 적용 및 실패 경로 검증
     - [ ] 이따 고민하자
