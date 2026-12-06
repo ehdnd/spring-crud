@@ -6,7 +6,7 @@ H2 서버 실행 후
 Database 탭
 -> 추가
 -> DataSource 에서 H2 선택
--> database 칸에 ~/jdbc 작성
+-> database 칸에 ~/crud 작성
 -> Drives 에서 H2 - Driver Files 에서 `+`
 -> `~/Documents/inflearn/h2/bin/h2-2.4.240.jar` 선택
 
