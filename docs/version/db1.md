@@ -48,16 +48,19 @@ repository 인터페이스 만들어서 DI 받게하고
 - [X] Repository 인터페이스 작성 및 MemoryRepository 수정
     - [X] 기존 우리 테스트 구조 다시 보자
     - [X] 테스트 수정할거 있으면 수정
-        - [X] 기존 테스트는 메모리 구현체 리포지토리로 두고 JDBC 반영 테스트 추가하는게 맞다는데.
+        - [X] 기존 테스트는 메모리 구현체 리포지토리로 두고 JDBC 반영 테스트 추가하도록 결정
     - [X] 기존 서비스 테스트는 메모리 구현체 사용한다.
 - [ ] update - 조회 객체의 필드만 수정함 - JDBC는 새 객체를 만드므로 .. 수정 필요함
     - [ ] MemoRepository 에 update(Memo memo) 를 추가
     - [ ] MemberRepository 비밀번호 변경도 마찬가지
     - [ ] 테스트 시 다시 조회 시 변경된 값이 저장되었는가 확인하세요
         - [ ] eg) updateMemo()
-            - [ ] 다른 회원의 메모를 수정하려하면 거부 - MemoService->MemoryRepository
+            - [X] 다른 회원의 메모를 수정하려하면 거부 - MemoService->MemoryRepository
             - [ ] 소유자가 수정에 성공하면 다음 조회에서도 새 내용 - MemoService->JdbcMemoRepository->H2
             - [ ] (repo test) 회원별 조회 SQL이 해당 회원의 메모만 가져와 - JdbcMemoRepository->H2
+- [ ] 흠
+    - [X] MemoryMemberRepositoryTest 언제 적을래
+    - [ ] Memo 삭제는 언제 할래
 - [X] 테스트 범위 관련해서
     - 기존 서비스 테스트는 메모리 구현체 사용
     - 직접 작성한 SQL 은 H2로 테스트
@@ -66,29 +69,33 @@ repository 인터페이스 만들어서 DI 받게하고
         - 빠르고 결정적으로 실행 가능 - 실제 구현, 비용이 크다 - fake, 재현 어려움 - mock
     - 테스트 전용 인메모리 H2 -> 앱과 같은 schema.sql 적용 - `@JdbcTest`
     - (Non Goal) 운영 DB 변경 시 Testcontainers 로 같은 종류의 DB에서 돌리면 된다
-- [ ] DTO, 도메인, DB 제약 조건 수정
-    - [ ] 도메인
-        - Member.loginId
-        - Member.password - NIST 관례
-            - `String.length()` 그대로 사용. 결국 추후에는 salt 하게 될것이니 간단하게 가자.
-        - Memo.title / Memo.content
-        - Memo.memberId
-        - (Memo.createdAt / Memo.updatedAt)
+- [X] DTO, 도메인, DB 제약 조건 수정
+    - [X] data-contrac.md 에 작성함
+    - [X] 도메인
+        - [X] member - loginId
+        - [X] member - password + 길이 검증에는 String.length() 그대로 사용
+        - [X] memo - DTO 도메인 모두 동일하게 적용한다
     - (LoginId, MemoTItle 같은 값 객체로 분리할 수도 있대. 지금은 짧은 검증메서드로 충분)
     - DTO + 도메인 생성 수정 검증 + DB 제약
+- [X] 그 외
+    - [X] Memo와 Member 자체에 예외 추가 - 내부 자바 코드 직접 호출 가능성
+    - [X] 서비스를 컨트롤러 외 다른 호출자를 가지는가?
+        - 일단은 없다고 하고 가자
+        - if 존재 -> (eg. csv 리더) 서비스가 호출자가 구분 가능한 검증 결과 제공필요
 
 ### 2-2. JDBC
 
-- [ ] Member / Memo schema.sql 작성
-    - [ ] PK, UNIQUE(login_id), 등등 작성 - 도메인 제한과 일치하게 DB 정의 작성
-    - [ ] 유일성과 참조 무결정에 주의해서 옮겨라
-    - [ ] 스키마 작성하며 자바 객체 제약조건 추가하자
-        - [ ] member - loginId 최대 길이
-        - [ ] member - password 최대 길이
-        - [ ] memo - request 객체에는 제한이 있는데 memo 자체에는 제한이 없네 뭐가 맞는거지?
-- [ ] JDBC starter + H2
+- [X] Member / Memo schema.sql 작성
+    - [X] PK, UNIQUE(login_id), 등등 작성 - 도메인 제한과 일치하게 DB 정의 작성
+    - [X] 유일성과 참조 무결정에 주의해서 옮겨라?
+    - [X] 스키마 작성하며 자바 객체 제약조건 추가하자
+    - [ ] 개발 DB에 적용 아직 안함
+- [ ] JDBC starter + H2 +a 의존성 관련
+    - [ ] 설정에 URL, USERNAME, PASSWORD 추가
     - [ ] spring-boot-starter-jdbc
     - [ ] com.h2database:h2 드라이버 의존성
+    - [ ] spring-boot-jdbc-test 추가 `@JdbcTest` 사용
+    - [ ] 조건) 앱으로 가입한 회원이 보인다, TCP 서버를 꺼도 전체 테스트가 통과한다
 - [ ] JdbcRepository 구현
     - [ ] Member 부터 시작
         - [ ] 
