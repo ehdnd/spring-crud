@@ -8,6 +8,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Set;
@@ -36,22 +37,24 @@ class MemberPasswordUpdateRequestTest {
     factory.close();
   }
 
-  @Test
-  void valid() {
-    assertThat(validate(new MemberPasswordUpdateRequest("password", "newPassword"))).isEmpty();
+  @ParameterizedTest
+  @ValueSource(ints = {15, 128})
+  void acceptsNewPasswordAtLimitsAndShortCurrentPassword(int length) {
+    assertThat(validate(new MemberPasswordUpdateRequest("a", "p".repeat(length)))).isEmpty();
   }
 
-  // TODO 비밀번호 길이 제한 추가
-  @Test
-  void valid_oneCharacter() {
-    assertThat(validate(new MemberPasswordUpdateRequest("a", "b"))).isEmpty();
+  @ParameterizedTest
+  @ValueSource(ints = {14, 129})
+  void rejectsNewPasswordOutsideLimits(int length) {
+    assertThat(violations(new MemberPasswordUpdateRequest("a", "p".repeat(length))))
+        .containsExactly(tuple("newPassword", Size.class));
   }
 
   @ParameterizedTest(name = "currentPassword = [{0}]")
   @NullAndEmptySource
   @ValueSource(strings = {" ", "   ", "\t", "\n"})
   void currentPassword_blank(String currentPassword) {
-    assertThat(violations(new MemberPasswordUpdateRequest(currentPassword, "newPassword")))
+    assertThat(violations(new MemberPasswordUpdateRequest(currentPassword, "updated passphrase")))
         .containsExactly(tuple("currentPassword", NotBlank.class));
   }
 
@@ -59,8 +62,8 @@ class MemberPasswordUpdateRequestTest {
   @NullAndEmptySource
   @ValueSource(strings = {" ", "   ", "\t", "\n"})
   void newPassword_blank(String newPassword) {
-    assertThat(violations(new MemberPasswordUpdateRequest("password", newPassword)))
-        .containsExactly(tuple("newPassword", NotBlank.class));
+    assertThat(violations(new MemberPasswordUpdateRequest("sample passphrase", newPassword)))
+        .contains(tuple("newPassword", NotBlank.class));
   }
 
   @Test
@@ -69,7 +72,8 @@ class MemberPasswordUpdateRequestTest {
     assertThat(violations(new MemberPasswordUpdateRequest(" ", " ")))
         .containsExactlyInAnyOrder(
             tuple("currentPassword", NotBlank.class),
-            tuple("newPassword", NotBlank.class));
+            tuple("newPassword", NotBlank.class),
+            tuple("newPassword", Size.class));
   }
 
   // === HELPERS ===

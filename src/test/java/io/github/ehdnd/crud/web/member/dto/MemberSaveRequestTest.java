@@ -8,6 +8,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.lang.annotation.Annotation;
 import java.util.List;
 import java.util.Set;
@@ -36,16 +37,31 @@ class MemberSaveRequestTest {
     factory.close();
   }
 
+  @ParameterizedTest
+  @ValueSource(ints = {15, 128})
+  void acceptsLengthsAtLimits(int passwordLength) {
+    assertThat(validate(new MemberSaveRequest("i".repeat(50), "p".repeat(passwordLength))))
+        .isEmpty();
+  }
+
   @Test
-  void valid() {
-    assertThat(validate(new MemberSaveRequest("loginId", "password"))).isEmpty();
+  void rejectsLongLoginId() {
+    assertThat(violations(new MemberSaveRequest("i".repeat(51), "sample passphrase")))
+        .containsExactly(tuple("loginId", Size.class));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {14, 129})
+  void rejectsPasswordOutsideLimits(int length) {
+    assertThat(violations(new MemberSaveRequest("loginId", "p".repeat(length))))
+        .containsExactly(tuple("password", Size.class));
   }
 
   @ParameterizedTest(name = "loginId = [{0}]")
   @NullAndEmptySource
   @ValueSource(strings = {" ", "   ", "\t", "\n"})
   void loginId_blank(String loginId) {
-    assertThat(violations(new MemberSaveRequest(loginId, "password")))
+    assertThat(violations(new MemberSaveRequest(loginId, "sample passphrase")))
         .containsExactly(tuple("loginId", NotBlank.class));
   }
 
@@ -54,7 +70,7 @@ class MemberSaveRequestTest {
   @ValueSource(strings = {" ", "   ", "\t", "\n"})
   void password_blank(String password) {
     assertThat(violations(new MemberSaveRequest("loginId", password)))
-        .containsExactly(tuple("password", NotBlank.class));
+        .contains(tuple("password", NotBlank.class));
   }
 
   @Test
@@ -63,7 +79,8 @@ class MemberSaveRequestTest {
     assertThat(violations(new MemberSaveRequest(" ", " ")))
         .containsExactlyInAnyOrder(
             tuple("loginId", NotBlank.class),
-            tuple("password", NotBlank.class));
+            tuple("password", NotBlank.class),
+            tuple("password", Size.class));
   }
 
   // === HELPERS ===
