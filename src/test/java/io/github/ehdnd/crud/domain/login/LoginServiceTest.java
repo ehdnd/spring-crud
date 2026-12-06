@@ -5,12 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.ehdnd.crud.domain.member.Member;
 import io.github.ehdnd.crud.domain.member.MemberRepository;
+import io.github.ehdnd.crud.domain.member.MemoryMemberRepository;
 import io.github.ehdnd.crud.global.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 
 class LoginServiceTest {
 
-  MemberRepository memberRepository = new MemberRepository();
+  MemberRepository memberRepository = new MemoryMemberRepository();
   LoginService loginService = new LoginService(memberRepository);
 
   @Test

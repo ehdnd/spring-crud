@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 class MemberServiceTest {
 
-  MemberRepository memberRepository = new MemberRepository();
+  MemberRepository memberRepository = new MemoryMemberRepository();
   MemberService memberService = new MemberService(memberRepository);
 
   @Test
