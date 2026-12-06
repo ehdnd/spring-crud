@@ -31,7 +31,8 @@ class MemberServiceTest {
     memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
-    assertErrorCode(() -> memberService.join("loginId", "another passphrase"), ErrorCode.DUPLICATE_LOGIN_ID);
+    assertErrorCode(() -> memberService.join("loginId", "another passphrase"),
+        ErrorCode.DUPLICATE_LOGIN_ID);
 
     assertThat(memberRepository.findAll()).hasSize(1);
   }
@@ -82,7 +83,8 @@ class MemberServiceTest {
   @Test
   void updatePassword_memberNotFound() {
     // when, then
-    assertErrorCode(() -> memberService.updatePassword(1L, "old", "updated passphrase"), ErrorCode.UNAUTHORIZED);
+    assertErrorCode(() -> memberService.updatePassword(1L, "old", "updated passphrase"),
+        ErrorCode.UNAUTHORIZED);
   }
 
   @Test
@@ -91,7 +93,8 @@ class MemberServiceTest {
     Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
-    assertErrorCode(() -> memberService.updatePassword(member.getId(), "wrong", "updated passphrase"),
+    assertErrorCode(
+        () -> memberService.updatePassword(member.getId(), "wrong", "updated passphrase"),
         ErrorCode.PASSWORD_MISMATCH);
 
     assertThat(member.getPassword()).isEqualTo("sample passphrase");

@@ -3,7 +3,6 @@ package io.github.ehdnd.crud.domain.memo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class MemoryMemoRepositoryTest {

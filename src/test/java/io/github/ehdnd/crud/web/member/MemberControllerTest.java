@@ -96,7 +96,8 @@ class MemberControllerTest {
   @Test
   void member() throws Exception {
     // given
-    given(memberService.getMemberById(1L)).willReturn(createMember(1L, "loginId", "sample passphrase"));
+    given(memberService.getMemberById(1L)).willReturn(
+        createMember(1L, "loginId", "sample passphrase"));
 
     // when, then
     getMember(1L)

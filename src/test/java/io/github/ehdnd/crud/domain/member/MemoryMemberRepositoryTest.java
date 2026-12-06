@@ -1,6 +1,5 @@
 package io.github.ehdnd.crud.domain.member;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class MemoryMemberRepositoryTest {
