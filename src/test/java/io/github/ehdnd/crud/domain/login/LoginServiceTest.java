@@ -17,10 +17,10 @@ class LoginServiceTest {
   @Test
   void login() {
     // given
-    Member member = memberRepository.save(new Member("loginId", "password"));
+    Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when
-    Member loggedIn = loginService.login("loginId", "password");
+    Member loggedIn = loginService.login("loginId", "sample passphrase");
 
     // then - 실제값, 기대값
     assertThat(loggedIn.getLoginId()).isEqualTo(member.getLoginId());
@@ -30,16 +30,16 @@ class LoginServiceTest {
   @Test
   void login_idNotFound() {
     // given
-    memberRepository.save(new Member("loginId", "password"));
+    memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
-    assertErrorCode(() -> loginService.login("other", "password"), ErrorCode.LOGIN_FAILED);
+    assertErrorCode(() -> loginService.login("other", "sample passphrase"), ErrorCode.LOGIN_FAILED);
   }
 
   @Test
   void login_wrongPassword() {
     // given
-    memberRepository.save(new Member("loginId", "password"));
+    memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
     assertErrorCode(() -> loginService.login("loginId", "wrong"), ErrorCode.LOGIN_FAILED);
@@ -48,7 +48,7 @@ class LoginServiceTest {
   @Test
   void me() {
     // given
-    Member member = memberRepository.save(new Member("loginId", "password"));
+    Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when
     Member me = loginService.me(member.getId());

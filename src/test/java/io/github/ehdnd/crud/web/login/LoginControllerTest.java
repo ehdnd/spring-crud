@@ -38,11 +38,11 @@ class LoginControllerTest {
     // 세션에 id가 들어갔나
 
     // 테스트 대상이 직접 호출하는 것만 stub
-    given(loginService.login("loginId", "password"))
-        .willReturn(createMember(1L, "loginId", "password"));
+    given(loginService.login("loginId", "sample passphrase"))
+        .willReturn(createMember(1L, "loginId", "sample passphrase"));
 
     // when, then
-    postLogin("loginId", "password", new MockHttpSession())
+    postLogin("loginId", "sample passphrase", new MockHttpSession())
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(1))
         .andExpect(jsonPath("$.loginId").value("loginId"))
@@ -57,11 +57,11 @@ class LoginControllerTest {
     MockHttpSession session = new MockHttpSession();
     String beforeId = session.getId();
 
-    given(loginService.login("loginId", "password"))
-        .willReturn(createMember(1L, "loginId", "password"));
+    given(loginService.login("loginId", "sample passphrase"))
+        .willReturn(createMember(1L, "loginId", "sample passphrase"));
 
     // when
-    postLogin("loginId", "password", session)
+    postLogin("loginId", "sample passphrase", session)
         .andExpect(status().isOk());
 
     // then
@@ -86,7 +86,7 @@ class LoginControllerTest {
 
   @Test
   void login_invalid() throws Exception {
-    postLogin("", "password", new MockHttpSession())
+    postLogin("", "sample passphrase", new MockHttpSession())
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
 
@@ -117,7 +117,7 @@ class LoginControllerTest {
   @Test
   void me() throws Exception {
     // given
-    given(loginService.me(1L)).willReturn(createMember(1L, "loginId", "password"));
+    given(loginService.me(1L)).willReturn(createMember(1L, "loginId", "sample passphrase"));
 
     // when, then
     getMe(loginSession(1L))

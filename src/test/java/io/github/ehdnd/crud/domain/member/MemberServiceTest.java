@@ -16,11 +16,11 @@ class MemberServiceTest {
   void join() {
     // given
     // when
-    Member member = memberService.join("loginId", "password");
+    Member member = memberService.join("loginId", "sample passphrase");
 
     // then
     assertThat(member.getLoginId()).isEqualTo("loginId");
-    assertThat(member.getPassword()).isEqualTo("password");
+    assertThat(member.getPassword()).isEqualTo("sample passphrase");
 
     assertThat(memberRepository.findById(member.getId())).contains(member);
   }
@@ -28,10 +28,10 @@ class MemberServiceTest {
   @Test
   void join_duplicateLoginId() {
     // given
-    memberRepository.save(new Member("loginId", "password"));
+    memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
-    assertErrorCode(() -> memberService.join("loginId", "different"), ErrorCode.DUPLICATE_LOGIN_ID);
+    assertErrorCode(() -> memberService.join("loginId", "another passphrase"), ErrorCode.DUPLICATE_LOGIN_ID);
 
     assertThat(memberRepository.findAll()).hasSize(1);
   }
@@ -39,8 +39,8 @@ class MemberServiceTest {
   @Test
   void findMembers() {
     // given
-    Member member1 = memberRepository.save(new Member("loginId1", "password"));
-    Member member2 = memberRepository.save(new Member("loginId2", "password"));
+    Member member1 = memberRepository.save(new Member("loginId1", "sample passphrase"));
+    Member member2 = memberRepository.save(new Member("loginId2", "sample passphrase"));
 
     // when
     List<Member> members = memberService.findMembers();
@@ -52,7 +52,7 @@ class MemberServiceTest {
   @Test
   void getMemberById() {
     // given
-    Member member = memberRepository.save(new Member("loginId", "password"));
+    Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when
     Member found = memberService.getMemberById(member.getId());
@@ -70,30 +70,30 @@ class MemberServiceTest {
   @Test
   void updatePassword() {
     // given
-    Member member = memberRepository.save(new Member("loginId", "password"));
+    Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when
-    memberService.updatePassword(member.getId(), "password", "new");
+    memberService.updatePassword(member.getId(), "sample passphrase", "updated passphrase");
 
     // then
-    assertThat(member.getPassword()).isEqualTo("new");
+    assertThat(member.getPassword()).isEqualTo("updated passphrase");
   }
 
   @Test
   void updatePassword_memberNotFound() {
     // when, then
-    assertErrorCode(() -> memberService.updatePassword(1L, "old", "new"), ErrorCode.UNAUTHORIZED);
+    assertErrorCode(() -> memberService.updatePassword(1L, "old", "updated passphrase"), ErrorCode.UNAUTHORIZED);
   }
 
   @Test
   void updatePassword_wrongPassword() {
     // given
-    Member member = memberRepository.save(new Member("loginId", "password"));
+    Member member = memberRepository.save(new Member("loginId", "sample passphrase"));
 
     // when, then
-    assertErrorCode(() -> memberService.updatePassword(member.getId(), "wrong", "new"),
+    assertErrorCode(() -> memberService.updatePassword(member.getId(), "wrong", "updated passphrase"),
         ErrorCode.PASSWORD_MISMATCH);
 
-    assertThat(member.getPassword()).isEqualTo("password");
+    assertThat(member.getPassword()).isEqualTo("sample passphrase");
   }
 }

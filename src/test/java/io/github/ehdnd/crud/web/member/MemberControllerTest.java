@@ -38,8 +38,8 @@ class MemberControllerTest {
   @Test
   void members() throws Exception {
     // given
-    Member member1 = createMember(1L, "loginId1", "password1");
-    Member member2 = createMember(2L, "loginId2", "password2");
+    Member member1 = createMember(1L, "loginId1", "first passphrase");
+    Member member2 = createMember(2L, "loginId2", "second passphrase");
     given(memberService.findMembers()).willReturn(List.of(member1, member2));
 
     // when, then
@@ -57,11 +57,11 @@ class MemberControllerTest {
   @Test
   void add() throws Exception {
     // given
-    given(memberService.join("loginId", "password")).willReturn(
-        createMember(1L, "loginId", "password"));
+    given(memberService.join("loginId", "sample passphrase")).willReturn(
+        createMember(1L, "loginId", "sample passphrase"));
 
     // when, then
-    postMember("loginId", "password")
+    postMember("loginId", "sample passphrase")
         .andExpect(status().isCreated())
         .andExpect(header().string("Location", "http://localhost/members/1"))
         .andExpect(jsonPath("$.id").value(1))
@@ -73,7 +73,7 @@ class MemberControllerTest {
   @Test
   void add_invalid() throws Exception {
     // when, then
-    postMember("", "password")
+    postMember("", "sample passphrase")
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
 
@@ -84,11 +84,11 @@ class MemberControllerTest {
   @Test
   void add_duplicateLoginId() throws Exception {
     // given
-    given(memberService.join("loginId", "password")).willThrow(
+    given(memberService.join("loginId", "sample passphrase")).willThrow(
         new BusinessException(ErrorCode.DUPLICATE_LOGIN_ID));
 
     // when, then
-    postMember("loginId", "password")
+    postMember("loginId", "sample passphrase")
         .andExpect(status().isConflict())
         .andExpect(jsonPath("$.code").value("DUPLICATE_LOGIN_ID"));
   }
@@ -96,7 +96,7 @@ class MemberControllerTest {
   @Test
   void member() throws Exception {
     // given
-    given(memberService.getMemberById(1L)).willReturn(createMember(1L, "loginId", "password"));
+    given(memberService.getMemberById(1L)).willReturn(createMember(1L, "loginId", "sample passphrase"));
 
     // when, then
     getMember(1L)
@@ -121,18 +121,18 @@ class MemberControllerTest {
   @Test
   void editPassword() throws Exception {
     // when, then
-    patchPassword("old", "new", loginSession(1L))
+    patchPassword("old", "updated passphrase", loginSession(1L))
         .andExpect(status().isNoContent());
 
     // 서비스를 믿고 리포지토리에게 요청 전달했는지만 확인하면 되는거 아닌가?
-    then(memberService).should().updatePassword(1L, "old", "new");
+    then(memberService).should().updatePassword(1L, "old", "updated passphrase");
   }
 
   @Test
   void editPassword_notLoggedIn() throws Exception {
     // 인터셉터가 throw 한다.
     // when, then
-    patchPassword("password", "newPassword", new MockHttpSession())
+    patchPassword("sample passphrase", "updated passphrase", new MockHttpSession())
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
@@ -142,7 +142,7 @@ class MemberControllerTest {
   @Test
   void editPassword_invalid() throws Exception {
     // when, then
-    patchPassword("password", "", loginSession(1L))
+    patchPassword("sample passphrase", "", loginSession(1L))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
 
@@ -153,10 +153,10 @@ class MemberControllerTest {
   void editPassword_wrongCurrentPassword() throws Exception {
     // given
     willThrow(new BusinessException(ErrorCode.PASSWORD_MISMATCH)).given(memberService)
-        .updatePassword(1L, "wrong", "new");
+        .updatePassword(1L, "wrong", "updated passphrase");
 
     // when, then
-    patchPassword("wrong", "new", loginSession(1L))
+    patchPassword("wrong", "updated passphrase", loginSession(1L))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("PASSWORD_MISMATCH"));
   }
@@ -165,10 +165,10 @@ class MemberControllerTest {
   void editPassword_staleSession() throws Exception {
     // given: 세션의 memberId(1L)는 있지만 그 회원이 없다 -> 서비스가 UNAUTHORIZED
     willThrow(new BusinessException(ErrorCode.UNAUTHORIZED)).given(memberService)
-        .updatePassword(1L, "password", "newPassword");
+        .updatePassword(1L, "sample passphrase", "updated passphrase");
 
     // when, then
-    patchPassword("password", "newPassword", loginSession(1L))
+    patchPassword("sample passphrase", "updated passphrase", loginSession(1L))
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
