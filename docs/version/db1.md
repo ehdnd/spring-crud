@@ -1,0 +1,72 @@
+# db-1
+
+작성: 26-12-06
+업데이트:
+
+## 1. 요약
+
+## 2. TODO
+
+DB 교체 및 트랜잭션 적용
+
+1. H2 데이터베이스로 교체
+
+2. DataSource 적용
+
+3. 트랜잭션 적용
+
+- 트랜잭션 들어가야하는 게 있나? 만들어야하나
+
+4. 스프링 추상화 예외 적용
+
+- 이미 예외 적용되어있는데 적용할게 있으려나?
+
+뭐해야하나ㅑ. .
+현재 h2 DB 띄우기 까지 완료 crud 이름으로 띄움
+sql 만들어서 넣어야하는데 - 그럼 일단 db 구조 만들어야 하는데 - 스키마 만들기 그냥 있는거 그대로 옮기면 되나? 내가?
+repository 인터페이스 만들어서 DI 받게하고
+메모리 구현체 리포지토리 이름 새로 주고
+테스트는 어떻게 바꿔야하지? 그냥 DI 만 바꿔하게 해주면 되나.
+우리 h2 jdbc? 머시기 db 구현해야하고 - 이때 jdbcTemplate 바로 써서 깔끔하게 가자.
+트랜잭션 적용할 요소 있는지 확인하고 애노테이션으로 적용
+테스트는 어디까지 해야할지 다시 고민
+
+### GOAL
+
+### 2-1. Repository 인터페이스
+
+- [ ] Repository 인터페이스 작성 및 MemoryRepository 수정
+    - [ ] 기존 우리 테스트 구조 다시 보자
+    - [ ] 테스트 수정할거 있으면 수정
+- [ ] update - 조회 객체의 필드만 수정함 - JDBC는 새 객체를 만드므로 .. 수정 필요함
+    - [ ] MemoRepository 에 update(Memo memo) 를 추가
+    - [ ] MemberRepository 비밀번호 변경도 마찬가지
+
+### 2-2. JDBC
+
+- [ ] Member / Memo schema.sql 작성
+    - [ ] PK, UNIQUE(login_id), 등등 작성 - 도메인 제한과 일치하게 DB 정의 작성
+    - [ ] 유일성과 참조 무결정에 주의해서 옮겨라
+    - [ ] 스키마 작성하며 자바 객체 제약조건 추가하자
+        - [ ] member - loginId 최대 길이
+        - [ ] member - password 최대 길이
+        - [ ] memo - request 객체에는 제한이 있는데 memo 자체에는 제한이 없네 뭐가 맞는거지?
+- [ ] JDBC starter + H2
+    - [ ] spring-boot-starter-jdbc
+    - [ ] com.h2dtabase:h2 드라이버
+- [ ] JdbcRepository 구현
+    - [ ] Member 부터 시작
+        - [ ] 
+    - [ ] Memo 구현 시작 - Member FK
+
+### 2-3. 예외, 트랜잭션
+
+- [ ] 중복 가입 예외 변환 +a
+    - [ ] 사전 검증은 서비스에서 하지만 최종 보장은 DB UNIQUE(login_id) 제약으로
+    - [ ] 중복 키 예외를 BusinessException 에 연결
+- [ ] 서비스 트랜잭션 적용 및 실패 경로 검증
+    - [ ] 이따 고민하자
+
+## 3. NON GOAL
+
+JDBC 순수 재구현 
