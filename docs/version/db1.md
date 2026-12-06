@@ -66,6 +66,16 @@ repository 인터페이스 만들어서 DI 받게하고
         - 빠르고 결정적으로 실행 가능 - 실제 구현, 비용이 크다 - fake, 재현 어려움 - mock
     - 테스트 전용 인메모리 H2 -> 앱과 같은 schema.sql 적용 - `@JdbcTest`
     - (Non Goal) 운영 DB 변경 시 Testcontainers 로 같은 종류의 DB에서 돌리면 된다
+- [ ] DTO, 도메인, DB 제약 조건 수정
+    - [ ] 도메인
+        - Member.loginId
+        - Member.password - NIST 관례
+            - `String.length()` 그대로 사용. 결국 추후에는 salt 하게 될것이니 간단하게 가자.
+        - Memo.title / Memo.content
+        - Memo.memberId
+        - (Memo.createdAt / Memo.updatedAt)
+    - (LoginId, MemoTItle 같은 값 객체로 분리할 수도 있대. 지금은 짧은 검증메서드로 충분)
+    - DTO + 도메인 생성 수정 검증 + DB 제약
 
 ### 2-2. JDBC
 
