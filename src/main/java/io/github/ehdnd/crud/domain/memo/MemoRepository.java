@@ -1,42 +1,16 @@
 package io.github.ehdnd.crud.domain.memo;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public class MemoRepository {
+public interface MemoRepository {
 
-  private final Map<Long, Memo> store = new HashMap<>();
-  private long sequence = 0L;
+  Memo save(Memo memo);
 
-  public Memo save(Memo memo) {
-    LocalDateTime now = LocalDateTime.now();
-    memo.setId(++sequence);
-    memo.setCreatedAt(now);
-    memo.setUpdatedAt(now);
+  Optional<Memo> findById(Long id);
 
-    store.put(memo.getId(), memo);
-    return memo;
-  }
+  List<Memo> findByMemberId(Long memberId);
 
-  public Optional<Memo> findById(Long id) {
-    return Optional.ofNullable(store.get(id));
-  }
+  List<Memo> findAll();
 
-  public List<Memo> findByMemberId(Long memberId) {
-    return store.values().stream().filter(m -> memberId.equals(m.getMemberId())).toList();
-  }
-
-  public List<Memo> findAll() {
-    return new ArrayList<>(store.values());
-  }
-  
-  public void clear() {
-    store.clear();
-  }
 }

@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 
 class MemoServiceTest {
 
-  MemoRepository memoRepository = new MemoRepository();
+  MemoRepository memoRepository = new MemoryMemoRepository();
   MemoService memoService = new MemoService(memoRepository);
 
   @Test
   void findMemos() {
-    // 이미 memoRepository 에서 검증한다.
+    // 이미 memoryMemoRepository 에서 검증한다.
     // given
     Memo memo1 = memoRepository.save(new Memo("title1", "content1", 10L));
     Memo memo2 = memoRepository.save(new Memo("title2", "content2", 10L));

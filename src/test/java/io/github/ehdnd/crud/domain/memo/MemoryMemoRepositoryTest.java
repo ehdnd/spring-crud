@@ -6,14 +6,9 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-class MemoRepositoryTest {
+class MemoryMemoRepositoryTest {
 
-  MemoRepository memoRepository = new MemoRepository();
-
-  @AfterEach
-  void afterEach() {
-    memoRepository.clear();
-  }
+  MemoryMemoRepository memoryMemoRepository = new MemoryMemoRepository();
 
   @Test
   void save() {
@@ -21,22 +16,22 @@ class MemoRepositoryTest {
     Memo memo = new Memo("A", "B", 1L);
 
     // when
-    memoRepository.save(memo);
+    memoryMemoRepository.save(memo);
 
     // then
-    Memo findMemo = memoRepository.findById(memo.getId()).orElse(null);
+    Memo findMemo = memoryMemoRepository.findById(memo.getId()).orElse(null);
     assertThat(findMemo).isEqualTo(memo);
   }
 
   @Test
   void findByMemberId() {
     // given
-    Memo memoA = memoRepository.save(new Memo("A", "a", 1L));
-    Memo memoB = memoRepository.save(new Memo("B", "b", 1L));
-    memoRepository.save(new Memo("C", "c", 2L));
+    Memo memoA = memoryMemoRepository.save(new Memo("A", "a", 1L));
+    Memo memoB = memoryMemoRepository.save(new Memo("B", "b", 1L));
+    memoryMemoRepository.save(new Memo("C", "c", 2L));
 
     // when
-    List<Memo> result = memoRepository.findByMemberId(1L);
+    List<Memo> result = memoryMemoRepository.findByMemberId(1L);
 
     // then
     assertThat(result).containsExactlyInAnyOrder(memoA, memoB);
@@ -45,10 +40,10 @@ class MemoRepositoryTest {
   @Test
   void findByMemberId_noMemo() {
     // given
-    memoRepository.save(new Memo("A", "a", 1L));
+    memoryMemoRepository.save(new Memo("A", "a", 1L));
 
     // when
-    List<Memo> result = memoRepository.findByMemberId(2L);
+    List<Memo> result = memoryMemoRepository.findByMemberId(2L);
 
     // then
     assertThat(result).isEmpty();
