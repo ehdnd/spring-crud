@@ -13,4 +13,5 @@ public interface MemoRepository {
 
   List<Memo> findAll();
 
+  void update(Memo memo);
 }

@@ -30,6 +30,8 @@ public class MemoService {
 
     Memo memo = getMemo(memberId, memoId);
     memo.update(title, content);
+    // 리포지토리에서도 호출해야한다.
+    memoRepository.update(memo);
     return memo;
   }
 }
