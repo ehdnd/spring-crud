@@ -12,4 +12,6 @@ public interface MemberRepository {
   List<Member> findAll();
 
   Optional<Member> findByLoginId(String loginId);
+
+  void update(Member member);
 }
