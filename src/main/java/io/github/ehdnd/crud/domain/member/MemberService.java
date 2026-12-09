@@ -42,5 +42,6 @@ public class MemberService {
     }
 
     member.updatePassword(newPassword);
+    memberRepository.update(member);
   }
 }
