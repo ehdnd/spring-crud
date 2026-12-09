@@ -1,7 +1,9 @@
 package io.github.ehdnd.crud.domain.member;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.ehdnd.crud.global.error.UpdateTargetNotFoundException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -93,5 +95,30 @@ class MemoryMemberRepositoryTest {
 
     // then
     assertThat(found).isEmpty();
+  }
+
+  @Test
+  void update() {
+    // given
+    Member saved = memberRepository.save(new Member("alice", "sample passphrase"));
+    saved.updatePassword("updated passphrase");
+
+    // when
+    memberRepository.update(saved);
+
+    // then
+    Member found = memberRepository.findById(saved.getId()).orElseThrow();
+    assertThat(found.getPassword()).isEqualTo("updated passphrase");
+  }
+
+  @Test
+  void update_throwsWhenTargetDoesNotExist() {
+    // given
+    Member unsaved = new Member("alice", "sample passphrase");
+    unsaved.setId(999L);
+
+    // when, then
+    assertThatThrownBy(() -> memberRepository.update(unsaved))
+        .isInstanceOf(UpdateTargetNotFoundException.class);
   }
 }
