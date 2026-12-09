@@ -50,14 +50,26 @@ repository 인터페이스 만들어서 DI 받게하고
     - [X] 테스트 수정할거 있으면 수정
         - [X] 기존 테스트는 메모리 구현체 리포지토리로 두고 JDBC 반영 테스트 추가하도록 결정
     - [X] 기존 서비스 테스트는 메모리 구현체 사용한다.
-- [ ] update - 조회 객체의 필드만 수정함 - JDBC는 새 객체를 만드므로 .. 수정 필요함
-    - [ ] MemoRepository 에 update(Memo memo) 를 추가
-    - [ ] MemberRepository 비밀번호 변경도 마찬가지
+- [ ] (CURRENT) update - 조회 객체의 필드만 수정함 - JDBC는 새 객체를 만드므로 .. 수정 필요함
+    - [X] (NEXT) MemoRepository 에 `void update(Memo memo)` 를 추가
+        - [X] MemoryMemoRepository -> store.put(...) 으로 적용
+        - [X] Jdbc -> update 구현
+        - MemoSer - MemoRep - MemoryMemoRep - hashmap
+        - MemoSer - MemoRep - JdbcMemoRep - JdbcTemplate - H2
+        - NEW! JdbcClient - NamedParameterJdbcTemplate - JdbcTemplate - DataSource
+        - QnA (codex 01a24f7c-7c58-70e3-ad98-ceb7777bf6c9)
+            - 서비스는 리포지토리에 유효한 값을 보낸다 (메서드 argument)
+            - 리포지토리를 쿼리를 담아서 DB 를 호출한다
+            - DB는 유효한 요청이면 처리한다 (정상)
+                - DB는 유효하지 않은 요청이면 에러를 준다 - 스프링이 잘 추상화
+            - DB 정상 동작과 별개로 로직 실패인 경우 리포지토리에서 예외를 던진다
+            - 던져진 예외는 서비스에서 잡거나 실패처리한다?
+    - [X] MemberRepository 비밀번호 변경도 마찬가지
     - [ ] 테스트 시 다시 조회 시 변경된 값이 저장되었는가 확인하세요
         - [ ] eg) updateMemo()
             - [X] 다른 회원의 메모를 수정하려하면 거부 - MemoService->MemoryRepository
             - [ ] 소유자가 수정에 성공하면 다음 조회에서도 새 내용 - MemoService->JdbcMemoRepository->H2
-            - [ ] (repo test) 회원별 조회 SQL이 해당 회원의 메모만 가져와 - JdbcMemoRepository->H2
+            - [X] (repo test) 회원별 조회 SQL이 해당 회원의 메모만 가져와 - JdbcMemoRepository->H2
 - [ ] 흠
     - [X] MemoryMemberRepositoryTest 언제 적을래
     - [ ] Memo 삭제는 언제 할래
@@ -90,25 +102,26 @@ repository 인터페이스 만들어서 DI 받게하고
     - [X] 유일성과 참조 무결정에 주의해서 옮겨라?
     - [X] 스키마 작성하며 자바 객체 제약조건 추가하자
     - [ ] 개발 DB에 적용 아직 안함
+    - [ ] 테스트 전용 (인메모리 H2) application.propeties
 - [ ] JDBC starter + H2 +a 의존성 관련
-    - [ ] 설정에 URL, USERNAME, PASSWORD 추가
-    - [ ] spring-boot-starter-jdbc
-    - [ ] com.h2database:h2 드라이버 의존성
-    - [ ] spring-boot-jdbc-test 추가 `@JdbcTest` 사용
+    - [X] 설정에 URL, USERNAME, PASSWORD 추가
+    - [X] spring-boot-starter-jdbc
+    - [X] com.h2database:h2 드라이버 의존성
+    - [X] spring-boot-jdbc-test 추가 `@JdbcTest` 사용
     - [ ] 조건) 앱으로 가입한 회원이 보인다, TCP 서버를 꺼도 전체 테스트가 통과한다
-- [ ] JdbcRepository 구현
-    - [ ] Member 부터 시작
-        - [ ] 
-    - [ ] Memo 구현 시작 - Member FK
-    - [ ] Jdbc 빈으로 등록
-    - [ ] H2 테스트에서 회원을 먼저 저장해라
+- [X] JdbcRepository 구현
+    - [X] Member 부터 시작
+    - [X] Memo 구현 시작 - Member FK
+        - [X] sql 관련해서 DDL - schema.sql 등록하면 인텔리제이가 검사해준다
+    - [X] Jdbc 빈으로 등록
+    - [X] H2 테스트에서 회원을 먼저 저장해라
 
 ### 2-3. 예외, 트랜잭션
 
 - [ ] 중복 가입 예외 변환 +a
     - [ ] 사전 검증은 서비스에서 하지만 최종 보장은 DB UNIQUE(login_id) 제약으로
-        - [ ] 실패 경로 구분 + 무결성 오류가 중복 가입으로 처리되지 않도록 해라? (몰라 일단 조언이래)
     - [ ] 중복 키 예외를 BusinessException 에 연결
+        - [ ] DuplicateKeyException 만 (부모 DataIntegrityVol..말고) 잡아서 변환
 - [ ] 서비스 트랜잭션 적용 및 실패 경로 검증
     - [ ] 이따 고민하자
 
